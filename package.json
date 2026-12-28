@@ -1,0 +1,10 @@
+{
+  "name": "orbitbound-tiny-worlds",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A deterministic planetoid-hopping browser game.",
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

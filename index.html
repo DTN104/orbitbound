@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="Orbitbound — a tiny-world gravity-hopping adventure." />
+  <title>Orbitbound — Tiny Worlds</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game" aria-label="Orbitbound game">
+    <div id="viewport" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="damage-flash" id="damage-flash" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <div><p class="eyebrow">TINY WORLDS EXPEDITION</p><h1>ORBITBOUND</h1></div>
+      </div>
+      <div class="mission-chip"><span class="pulse-dot"></span><span id="mission-state">EXPEDITION LIVE</span></div>
+    </header>
+
+    <section class="hud-left" aria-label="Mission status">
+      <div class="glass-panel objective-panel">
+        <div class="panel-heading"><span>MISSION</span><strong id="core-count">0 / 5</strong></div>
+        <h2 id="objective-title">Wake the five world cores</h2>
+        <p id="objective-copy">Mines guard every sleeping core. Dodge, land, wake it.</p>
+        <div class="core-track" id="core-track" aria-label="World cores collected"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="glass-panel shield-panel" id="shield-panel">
+        <div class="panel-heading"><span>SHIELD</span><strong id="shield-label">3 / 3</strong></div>
+        <div class="shield-pips" id="shield-pips" aria-label="Shield cells"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      </div>
+      <div class="glass-panel gravity-panel">
+        <span class="gravity-icon" aria-hidden="true">⌁</span>
+        <div><p>GRAVITY LOCK</p><strong id="gravity-name">MOSS-7</strong></div>
+        <span class="gravity-meter"><i id="gravity-meter-fill"></i></span>
+      </div>
+    </section>
+
+    <section class="hud-right" aria-label="Score and flight data">
+      <div class="stat-card"><span>SCORE</span><strong id="score">000000</strong></div>
+      <div class="stat-card compact"><span>CHAIN</span><strong><b id="chain">1</b><small>×</small></strong></div>
+      <div class="flight-badge" id="flight-badge">
+        <span aria-hidden="true">↗</span><p><b id="flight-state">GROUNDED</b><small id="speed-readout">0.0 u/s</small></p>
+      </div>
+    </section>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <div class="float-layer" id="float-layer" aria-hidden="true"></div>
+    <div class="aim-hint" id="aim-hint" aria-hidden="true"><span></span><p>DRAG TO AIM · RELEASE TO LAUNCH</p></div>
+    <div class="demo-cursor" id="demo-cursor" aria-hidden="true"><span></span></div>
+
+    <section class="controls" id="controls" aria-label="Game controls">
+      <div class="move-controls">
+        <button id="move-left" class="control-button move-button" type="button" aria-label="Run left, or jet while flying"><span>←</span><small><b class="ground-label">RUN</b><b class="air-label">JET</b></small></button>
+        <button id="move-right" class="control-button move-button" type="button" aria-label="Run right, or jet while flying"><span>→</span><small><b class="ground-label">RUN</b><b class="air-label">JET</b></small></button>
+      </div>
+      <button id="jump-button" class="control-button jump-button" type="button" aria-label="Jump outward">
+        <span>↗</span><p><b>HOP</b><small>SPACE</small></p>
+      </button>
+    </section>
+    <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Toggle sound"><span id="sound-icon">♪</span></button>
+
+    <section class="intro" id="intro" aria-labelledby="intro-title">
+      <div class="intro-card">
+        <div class="intro-orbit" aria-hidden="true"><i></i><span></span></div>
+        <p class="eyebrow">A POCKET-SIZED SPACE ODYSSEY</p>
+        <h2 id="intro-title">Orbitbound</h2>
+        <p class="intro-rule"><b>ONE RULE:</b> The nearest world owns your gravity.</p>
+        <ol>
+          <li><span>01</span> Run around pocket worlds.</li>
+          <li><span>02</span> Drag from Nova to aim, release to leap.</li>
+          <li><span>03</span> In flight, hold the screen or ← / → to jet.</li>
+          <li><span>04</span> Dodge meteors, asteroids and orbital mines.</li>
+          <li><span>05</span> Three shields, no respawns. Wake five cores, fly home.</li>
+        </ol>
+        <button id="start-button" type="button"><span>BEGIN EXPEDITION</span><i>→</i></button>
+        <p class="input-note">Mouse, touch, arrow keys, or A / D + Space</p>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-labelledby="result-title" hidden>
+      <div class="result-card">
+        <p class="eyebrow" id="result-eyebrow">EXPEDITION COMPLETE</p>
+        <h2 id="result-title">Home, by a new orbit.</h2>
+        <p class="result-cause" id="result-cause"></p>
+        <div class="result-score"><span>FINAL SCORE</span><strong id="final-score">000000</strong></div>
+        <div class="result-grid">
+          <p><span>CORES</span><b id="result-cores">5 / 5</b></p>
+          <p><span>BEST CHAIN</span><b id="best-chain">1×</b></p>
+          <p><span>FLIGHT TIME</span><b id="flight-time">0:00</b></p>
+        </div>
+        <button id="restart-button" type="button"><span id="restart-label">FLY AGAIN</span><i>↻</i></button>
+      </div>
+    </section>
+    <noscript>This game requires JavaScript.</noscript>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
